@@ -8,7 +8,7 @@ import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
-import { ProductsModule } from './products/products.module';
+import { ProductsModule } from './maintenance/maintenance.module';
 
 
 @Module({
