@@ -18,4 +18,7 @@ export class UsersService {
     async create(user) {
         return this.model.create(user);
     }
+    async register(data) {
+        return this.model.create(data);
+    }
 }

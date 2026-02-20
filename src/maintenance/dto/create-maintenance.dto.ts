@@ -1,23 +1,21 @@
-import { IsNotEmpty, IsString, Length } from 'class-validator';
+import { IsNotEmpty, IsString, IsOptional } from 'class-validator';
 
 export class CreateMaintenanceDto {
 
-    @IsNotEmpty()
+    @IsNotEmpty({ message: 'กรุณาใส่หัวข้อ' })
     @IsString()
-    building: string;
-
-    @IsNotEmpty()
-    @IsString()
-    room: string;
-
-    @IsNotEmpty()
-    @Length(5, 100)
     title: string;
 
-    @IsNotEmpty()
-    @Length(10, 500)
+    @IsNotEmpty({ message: 'กรุณาใส่รายละเอียด' })
+    @IsString()
     description: string;
 
+    @IsNotEmpty({ message: 'กรุณาใส่สถานที่' })
+    @IsString()
+    location: string;
+
+    // รูป optional
+    @IsOptional()
     @IsString()
     imageUrl?: string;
 }

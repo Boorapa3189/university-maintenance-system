@@ -15,8 +15,15 @@ export class MaintenanceService {
         return this.model.create(data);
     }
 
-    async findAll() {
-        return this.model.find().sort({ createdAt: -1 });
+    async findAll(status?: string) {
+
+        const filter: any = {};
+
+        if (status) {
+            filter.status = status;
+        }
+
+        return this.model.find(filter).sort({ createdAt: -1 });
     }
 
     async updateStatus(id, status) {

@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service';
@@ -11,24 +11,37 @@ export class AuthService {
         private jwt: JwtService,
     ) { }
 
+    // 🔐 REGISTER
+    async register(dto: any) {
+
+        const exist = await this.usersService.findByEmail(dto.email);
+        if (exist)
+            throw new BadRequestException("Email already exists");
+
+        const hashed = await bcrypt.hash(dto.password, 10);
+
+        return this.usersService.create({
+            ...dto,
+            password: hashed,
+            role: "user",
+        });
+    }
+
     // 🔐 LOGIN
     async login(email: string, password: string) {
 
-        // 👉 หา user
         const user = await this.usersService.findByEmail(email);
 
         if (!user)
             throw new UnauthorizedException("User not found");
 
-        // 👉 เช็ค password
         const ok = await bcrypt.compare(password, user.password);
 
         if (!ok)
             throw new UnauthorizedException("Wrong password");
 
-        // 👉 สร้าง JWT payload
         const payload = {
-            sub: user._id,   // 👈 ใช้ sub
+            sub: user._id,
             email: user.email,
             role: user.role,
         };
@@ -37,7 +50,7 @@ export class AuthService {
 
         return {
             message: "Login success",
-            access_token: token,  // 👈 มาตรฐาน NestJS
+            access_token: token,
             user: {
                 id: user._id,
                 email: user.email,
