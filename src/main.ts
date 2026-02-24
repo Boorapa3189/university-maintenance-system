@@ -3,7 +3,7 @@ import { AppModule } from './app.module';
 import { UsersService } from './users/users.service';
 import * as bcrypt from 'bcrypt';
 import { ValidationPipe } from '@nestjs/common';
-import * as express from 'express';   // ✅ ต้องอยู่บนสุด
+import * as express from 'express';
 
 async function createAdmin(app) {
   const users = app.get(UsersService);
@@ -29,9 +29,10 @@ async function createAdmin(app) {
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // ✅ CORS
+  // ✅ CORS สำหรับให้ Frontend จาก Cloud (Vercel) เชื่อมต่อได้
   app.enableCors({
-    origin: ["http://localhost:3000"],
+    origin: true, // เปิดรับทุกการเชื่อมต่อชั่วคราว เพื่อให้ขึ้น Cloud ง่ายๆ ก่อน
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   });
 
@@ -49,8 +50,9 @@ async function bootstrap() {
 
   await createAdmin(app);
 
-  await app.listen(3001);
-  console.log("🚀 Server running at http://localhost:3001");
+  const port = process.env.PORT || 3001;
+  await app.listen(port);
+  console.log(`🚀 Server running on port ${port}`);
 }
 
 bootstrap();

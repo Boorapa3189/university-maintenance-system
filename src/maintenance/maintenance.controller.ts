@@ -21,6 +21,7 @@ import { UpdateStatusDto } from './dto/update-status.dto';
 
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Query } from '@nestjs/common';
+import { Delete } from '@nestjs/common';
 
 @Controller('maintenance')
 export class MaintenanceController {
@@ -36,25 +37,23 @@ export class MaintenanceController {
         });
     }
 
-    // ✅ admin เท่านั้นดูทั้งหมด
+    // ✅ admin และ technician ดูทั้งหมดได้
     @UseGuards(AuthGuard('jwt'), RolesGuard)
-    @Roles('admin')
+    @Roles('admin', 'technician') // <--- เพิ่ม 'technician' ตรงนี้
     @Get()
-    getAll(
-        @Query('status') status?: string
-    ) {
+    getAll(@Query('status') status?: string) {
         return this.service.findAll(status);
     }
 
-    // ✅ admin เปลี่ยนสถานะ
+    // ✅ admin และ technician เปลี่ยนสถานะได้
     @UseGuards(AuthGuard('jwt'), RolesGuard)
-    @Roles('admin')
+    @Roles('admin', 'technician') // <--- เพิ่ม 'technician' ตรงนี้ด้วย
     @Patch(':id')
     update(
         @Param('id') id: string,
         @Body() dto: UpdateStatusDto,
     ) {
-        return this.service.updateStatus(id, dto.status);
+        return this.service.updateStatus(id, dto);
     }
 
     // ✅ admin ดูสถิติ
@@ -63,6 +62,13 @@ export class MaintenanceController {
     @Get('stats')
     getStats() {
         return this.service.getStats();
+    }
+    // ✅ admin ลบข้อมูลได้เท่านั้น
+    @UseGuards(AuthGuard('jwt'), RolesGuard)
+    @Roles('admin')
+    @Delete(':id')
+    remove(@Param('id') id: string) {
+        return this.service.remove(id);
     }
 
     // ✅ Upload รูปแจ้งซ่อม

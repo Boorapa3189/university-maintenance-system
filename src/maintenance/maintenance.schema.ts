@@ -17,6 +17,12 @@ export class Maintenance {
 
     @Prop({ default: 'pending' })
     status: string; // pending / in_progress / done
+
+    @Prop({ default: 0 })
+    cost: number;
+
+    @Prop({ required: true })
+    location: string;
 }
 
 export const MaintenanceSchema =

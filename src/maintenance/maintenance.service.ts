@@ -26,10 +26,10 @@ export class MaintenanceService {
         return this.model.find(filter).sort({ createdAt: -1 });
     }
 
-    async updateStatus(id, status) {
+    async updateStatus(id, dto: any) {
         return this.model.findByIdAndUpdate(
             id,
-            { status },
+            { ...dto }, // อัปเดตทั้ง status และ cost ที่ส่งมา
             { new: true },
         );
     }
@@ -49,11 +49,15 @@ export class MaintenanceService {
             status: "done",
         });
 
+
         return {
             total,
             pending,
             inProgress,
             done,
         };
+    }
+    async remove(id: string) {
+        return this.model.findByIdAndDelete(id);
     }
 }
