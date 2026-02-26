@@ -40,13 +40,11 @@ async function bootstrap() {
   app.use('/uploads', express.static('uploads'));
 
   // ✅ Validation DTO ทั้งระบบ
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
+  app.useGlobalPipes(new ValidationPipe({
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    transform: true,
+  }));
 
   await createAdmin(app);
 
