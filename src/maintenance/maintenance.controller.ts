@@ -22,6 +22,7 @@ import { UpdateStatusDto } from './dto/update-status.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Query } from '@nestjs/common';
 import { Delete } from '@nestjs/common';
+import { ParseFilePipe, MaxFileSizeValidator, FileTypeValidator } from '@nestjs/common';
 
 @Controller('maintenance')
 export class MaintenanceController {
@@ -76,7 +77,15 @@ export class MaintenanceController {
     @Post('upload')
     @UseInterceptors(FileInterceptor('file', { dest: './uploads' }))
     upload(
-        @UploadedFile() file,
+        @UploadedFile(
+            new ParseFilePipe({
+                validators: [
+                    new MaxFileSizeValidator({ maxSize: 5 * 1024 * 1024 }), // ห้ามเกิน 5 MB
+                    new FileTypeValidator({ fileType: '.(png|jpeg|jpg)' }), // ต้องเป็นรูปภาพเท่านั้น
+                ],
+                fileIsRequired: false, // ป้องกันกรณี user ไม่ได้แนบรูปมา ก็ไม่ให้ Error
+            }),
+        ) file: Express.Multer.File,
         @Body() dto: CreateMaintenanceDto,
     ) {
         return this.service.create({

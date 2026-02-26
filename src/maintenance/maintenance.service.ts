@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common'; // 🌟 1. เพิ่ม NotFoundException
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Maintenance } from './maintenance.schema';
@@ -16,39 +16,33 @@ export class MaintenanceService {
     }
 
     async findAll(status?: string) {
-
         const filter: any = {};
-
         if (status) {
             filter.status = status;
         }
-
         return this.model.find(filter).sort({ createdAt: -1 });
     }
 
-    async updateStatus(id, dto: any) {
-        return this.model.findByIdAndUpdate(
+    async updateStatus(id: string, dto: any) {
+        const updatedMaintenance = await this.model.findByIdAndUpdate(
             id,
-            { ...dto }, // อัปเดตทั้ง status และ cost ที่ส่งมา
+            { ...dto },
             { new: true },
         );
+
+        // 🌟 2. ดักจับ Error: ถ้าหา ID ไม่เจอ ให้โยน Error 404 กลับไป
+        if (!updatedMaintenance) {
+            throw new NotFoundException(`อัปเดตไม่สำเร็จ: ไม่พบรายการซ่อมบำรุงรหัส ${id}`);
+        }
+
+        return updatedMaintenance;
     }
+
     async getStats() {
-
         const total = await this.model.countDocuments();
-
-        const pending = await this.model.countDocuments({
-            status: "pending",
-        });
-
-        const inProgress = await this.model.countDocuments({
-            status: "in-progress",
-        });
-
-        const done = await this.model.countDocuments({
-            status: "done",
-        });
-
+        const pending = await this.model.countDocuments({ status: "pending" });
+        const inProgress = await this.model.countDocuments({ status: "in-progress" });
+        const done = await this.model.countDocuments({ status: "done" });
 
         return {
             total,
@@ -57,7 +51,16 @@ export class MaintenanceService {
             done,
         };
     }
+
     async remove(id: string) {
-        return this.model.findByIdAndDelete(id);
+        const deletedMaintenance = await this.model.findByIdAndDelete(id);
+
+        // 🌟 3. ดักจับ Error: ถ้าลบไม่สำเร็จ (ไม่มี ID นี้) ให้โยน Error 404
+        if (!deletedMaintenance) {
+            throw new NotFoundException(`ลบข้อมูลไม่สำเร็จ: ไม่พบรายการซ่อมบำรุงรหัส ${id}`);
+        }
+
+        // รีเทิร์นข้อความยืนยัน เพื่อให้ Frontend รู้ว่าลบสำเร็จจริงๆ
+        return { message: `ลบรายการซ่อมรหัส ${id} เรียบร้อยแล้ว`, deletedId: id };
     }
 }

@@ -1,5 +1,4 @@
-import { IsNotEmpty, IsIn } from 'class-validator';
-import { IsOptional, IsString, IsNumber } from 'class-validator';
+import { IsNotEmpty, IsIn, IsOptional, IsNumber } from 'class-validator';
 
 export class UpdateStatusDto {
 
@@ -8,8 +7,8 @@ export class UpdateStatusDto {
         message: 'สถานะต้องเป็น pending | in-progress | done',
     })
     status: string;
-    
+
     @IsOptional()
-    @IsNumber()
+    @IsNumber({}, { message: 'งบประมาณต้องเป็นตัวเลขเท่านั้น' })
     cost?: number;
 }
